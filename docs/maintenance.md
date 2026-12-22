@@ -21,7 +21,7 @@ No new paid service is required. This repository is public; use standard GitHub-
 
 ## Verified dependency baseline
 
-The initial lockfile audit flagged 14 affected package entries, including test/build tooling. The maintenance branch now uses Vite 7.3.7, React build plugin 5.2.0 and Vitest 4.1.12. Vite and its React plugin are correctly classified as development dependencies; Node type definitions track Node 24. Compatible transitive fixes were applied without force-fixing or security overrides. React and Mantine major versions were deliberately left unchanged.
+The initial lockfile audit flagged 14 affected package entries, including test/build tooling. The maintenance branch now uses Vite 7.3.8, React build plugin 5.2.0 and Vitest 4.1.12. Vite and its React plugin are correctly classified as development dependencies; Node type definitions track Node 24. Compatible transitive fixes were applied without force-fixing or security overrides. React and Mantine major versions were deliberately left unchanged.
 
 Fresh lockfile installation on Node 24 passed all 10 tests, lint, TypeScript/production build and npm audit (zero reported vulnerabilities at verification time). A browser smoke check of the built artifact verified a known payout, persisted BOH/FOH split after reload, and a downloaded PDF with application/pdf MIME and a %PDF header. These are point-in-time checks, not a guarantee of vulnerability-free code or a complete mobile/browser compatibility review.
 
@@ -31,13 +31,9 @@ The required CI job now includes `npm audit --audit-level=high` for every PR, av
 
 React and React DOM now use 19.3.1, with both React type packages on 19.3.0. The application already uses `createRoot` and the modern JSX transform; calculation, storage and PDF behavior remain unchanged. Dependabot's React groups precede the generic groups, cover runtime and development dependencies together, and include major/minor/patch updates for both version and security updates.
 
-### Temporary minimatch security overrides
+### Minimatch
 
-[GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249) affects minimatch below 11.0.1. At review time, the latest ESLint 10.14.0, config-array 0.23.5 and typescript-estree 8.72.1 still request minimatch 10.x; normal lockfile updates and non-forced audit fixes cannot remediate it. This is development-only glob-pattern processing, not calculator input processing.
-
-The overrides replace only minimatch 10.2.6 under these consumers with 11.0.1. npm requires a direct dependency's override selector to match its declared range, so ESLint uses `^10.14.0`; the two transitive parent selectors are exact. Do not broaden these selectors or replace this with an audit suppression. Remove each override when its upstream parent accepts a patched minimatch release, then regenerate the lockfile and repeat all checks.
-
-Minimatch 11 removes RegExp-oriented APIs and changes matching internals. These consumers use the retained `Minimatch.match` / `minimatch` APIs. The security regression tests require a patched lockfile, verify TSX discovery and prove TypeScript lint errors are still rejected. The original lint target set is preserved. Clean installation, all 17 tests, lint, TypeScript/build, full and production-only audits pass; both audits report zero vulnerabilities at verification time.
+[GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249) affects minimatch below 11.0.1. Later advisories ([GHSA-cf2h-pxjq-68xw](https://github.com/advisories/GHSA-cf2h-pxjq-68xw) and [GHSA-c859-jr93-m5j4](https://github.com/advisories/GHSA-c859-jr93-m5j4)) also affect 11.0.0 through 11.0.7. ESLint 10.17.0, `@eslint/config-array` 0.23.7, and `@typescript-eslint/typescript-estree` 8.77.0 now request minimatch 11, so the temporary 11.0.1 overrides are removed. The lockfile resolves minimatch 11.0.21. Do not reintroduce an override or an audit suppression. The security regression tests require that patched lockfile, verify TSX discovery, and prove TypeScript lint errors are still rejected.
 
 ## Remaining production verification
 
